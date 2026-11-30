@@ -36,6 +36,9 @@ const norm = (s) => s.replace(/\s/g, ' ');
 // Thu Oct 1 2026, 10:00 AM Pacific (PDT = UTC-7)
 const NOW = Date.parse('2026-10-01T17:00:00Z');
 const TZ = 'America/Los_Angeles';
+// Synced data always carries your Canvas profile's time zone (the sample student's is Pacific).
+// K2: syllabus and class times are placed in it, whatever zone the test computer is in.
+const allItemsAt = (cache, ...rest) => model.allItems({ profile: { timeZone: TZ }, ...cache }, ...rest);
 const pdt = (s) => new Date(Date.parse(`${s}-07:00`)).toISOString(); // "2026-10-01T23:59"
 
 // ---------- time ----------
@@ -57,7 +60,7 @@ test('C3', 'DST change does not shift day math', () => eq(time.dayDiff('2026-10-
 // ---------- normalize ----------
 group('Canvas data (A4, B10, D1)');
 const rawA = (over = {}) => ({ id: 1, name: 'HW 1', due_at: pdt('2026-10-03T23:59'), points_possible: 10, submission_types: ['online_upload'], html_url: 'https://canvas.uw.edu/courses/5/assignments/1', assignment_group_id: 9, submission: { workflow_state: 'unsubmitted' }, ...over });
-const A = (over, ud) => model.allItems({ courses: [{ id: '5', autoNick: 'CSE 143' }], items: [normalizeAssignment(rawA(over), 5, { 9: { name: 'Homework' } })] }, userWithDefaults(ud), withDefaults(null), NOW)[0];
+const A = (over, ud) => allItemsAt({ courses: [{ id: '5', autoNick: 'CSE 143' }], items: [normalizeAssignment(rawA(over), 5, { 9: { name: 'Homework' } })] }, userWithDefaults(ud), withDefaults(null), NOW)[0];
 
 test('B10', 'nicknames from UW course codes', () =>
   eq(
@@ -110,7 +113,7 @@ test('C2', 'no lock date: still accepting', () => eq(model.lateAcceptance({ dueA
 group('Groups, pins, hide and snooze (C1, C10, C11)');
 function build(rawList, ud = {}, settings = null) {
   const items = rawList.map((r) => normalizeAssignment(rawA(r), 5));
-  return model.allItems({ courses: [{ id: '5', autoNick: 'CSE 143' }], items }, userWithDefaults(ud), withDefaults(settings), NOW);
+  return allItemsAt({ courses: [{ id: '5', autoNick: 'CSE 143' }], items }, userWithDefaults(ud), withDefaults(settings), NOW);
 }
 const list = [
   { id: 1, name: 'Overdue', due_at: pdt('2026-09-30T23:59') },
@@ -362,8 +365,8 @@ test('G12', 'occurrences become calendar items at the right times (Pacific, acro
 });
 test('G12', 'events join your items (typed as you chose), can be checked off, and the switch turns them off', () => {
   const ud = userWithDefaults({ events: [{ id: 'e1', title: 'Pre-class reading', day: '2026-10-05', start: '08:00', end: '08:30', type: 'reading' }], done: { 'ev:e1:2026-10-05': true } });
-  const on = model.allItems({ courses: [], items: [] }, ud, withDefaults(null), NOW).find((i) => i.id === 'ev:e1:2026-10-05');
-  const off = model.allItems({ courses: [], items: [] }, ud, withDefaults({ features: { customEvents: false } }), NOW).some((i) => i.eventId);
+  const on = allItemsAt({ courses: [], items: [] }, ud, withDefaults(null), NOW).find((i) => i.id === 'ev:e1:2026-10-05');
+  const off = allItemsAt({ courses: [], items: [] }, ud, withDefaults({ features: { customEvents: false } }), NOW).some((i) => i.eventId);
   eq([on.type, on.done, on.area, off], ['reading', true, 'main', false]);
 });
 test('G12', 'events are in backups (they live in your data)', () => {
@@ -542,7 +545,7 @@ test('K10', 'a semester school with letter grades, hidden totals, no categories 
     PR.setProfiles([]); // a new student: no syllabi yet
     const data = await fetchEverything();
     const settings = withDefaults(null);
-    const items = model.allItems(data, userWithDefaults(), settings, Date.now());
+    const items = allItemsAt(data, userWithDefaults(), settings, Date.now());
     const sum = summarize({ cache: data, items, settings, grades: { system: 'letterPM' }, now: Date.now() });
     const by = (code) => sum.courses.find((c) => c.course.code === code);
     const letter = (c) => G.letterOf(c.gp, 'letterPM');
@@ -846,15 +849,15 @@ const mixedCache = () => ({
 });
 const notSyl = (i) => i.source !== 'syllabus'; // G10/G11 items are tested on their own
 test('B11', 'items from Other courses stay off the main views', () => {
-  const items = model.allItems(mixedCache(), userWithDefaults({}), withDefaults(null), NOW);
+  const items = allItemsAt(mixedCache(), userWithDefaults({}), withDefaults(null), NOW);
   eq(items.filter(notSyl).map((i) => [i.title, i.area]), [['HW 2', 'main'], ['Resume reviews', 'other']]);
 });
 test('C13', 'adding an Other item to Home moves it to the main views', () => {
-  const items = model.allItems(mixedCache(), userWithDefaults({ promoted: { 'p:calendar_event:21': 1 } }), withDefaults(null), NOW);
+  const items = allItemsAt(mixedCache(), userWithDefaults({ promoted: { 'p:calendar_event:21': 1 } }), withDefaults(null), NOW);
   eq(items.find((i) => i.title === 'Resume reviews').area, 'main');
 });
 test('B11', 'turning off the Other tab puts everything back on the main views', () => {
-  const items = model.allItems(mixedCache(), userWithDefaults({}), withDefaults({ features: { otherTab: false } }), NOW);
+  const items = allItemsAt(mixedCache(), userWithDefaults({}), withDefaults({ features: { otherTab: false } }), NOW);
   eq(items.filter(notSyl).every((i) => i.area === 'main'), true);
 });
 test('B11', 'main course lists only include classes', () => eq(model.visibleCourses(mixedCache().courses, withDefaults(null), 'core').map((c) => c.id), ['1']));
@@ -874,9 +877,9 @@ const ohCache = () => ({
   courses: [normalizeCourse({ id: 1, course_code: 'STAT 220 B', name: 'STAT 220', enrollments: [{ type: 'student' }] })],
   items: [normalizePlannerItem({ plannable_type: 'calendar_event', plannable_id: 31, course_id: 1, plannable_date: pdt('2026-10-02T14:30'), plannable: { title: 'Office Hours' } }), normalizePlannerItem({ plannable_type: 'calendar_event', plannable_id: 32, course_id: 1, plannable_date: pdt('2026-10-02T09:00'), plannable: { title: 'Midterm review' } })],
 });
-test('C15', 'office hours stay off the main views', () => eq(model.allItems(ohCache(), userWithDefaults({}), withDefaults(null), NOW).filter(notSyl).map((i) => i.area), ['officeHours', 'main']));
-test('C15', 'adding a session puts it on your calendar and to-dos', () => eq(model.allItems(ohCache(), userWithDefaults({ promoted: { 'p:calendar_event:31': 1 } }), withDefaults(null), NOW)[0].area, 'main'));
-test('C15', 'turning the feature off treats them like any event', () => eq(model.allItems(ohCache(), userWithDefaults({}), withDefaults({ features: { officeHours: false } }), NOW)[0].area, 'main'));
+test('C15', 'office hours stay off the main views', () => eq(allItemsAt(ohCache(), userWithDefaults({}), withDefaults(null), NOW).filter(notSyl).map((i) => i.area), ['officeHours', 'main']));
+test('C15', 'adding a session puts it on your calendar and to-dos', () => eq(allItemsAt(ohCache(), userWithDefaults({ promoted: { 'p:calendar_event:31': 1 } }), withDefaults(null), NOW)[0].area, 'main'));
+test('C15', 'turning the feature off treats them like any event', () => eq(allItemsAt(ohCache(), userWithDefaults({}), withDefaults({ features: { officeHours: false } }), NOW)[0].area, 'main'));
 
 
 // ---------- grade engine (Phase 2) ----------
@@ -1059,7 +1062,7 @@ async function sampleSummary(grades, settings = null) {
   const data = structuredClone(sampleData);
   const s = withDefaults(settings);
   const now = Date.now();
-  return { data, sum: summarize({ cache: data, items: model.allItems(data, userWithDefaults(null), s, now), settings: s, grades, now }) };
+  return { data, sum: summarize({ cache: data, items: allItemsAt(data, userWithDefaults(null), s, now), settings: s, grades, now }) };
 }
 test('E7', 'computed % matches Canvas (weighted, drop-lowest, points)', async () => {
   const { sum } = await sampleSummary(null);
@@ -1071,7 +1074,7 @@ test('E7', 'a difference over 0.5 points is flagged', async () => {
   data.courses[0].score = 90;
   const { summarize } = await import('../lib/gradeSummary.js');
   const s = withDefaults(null);
-  const sum = summarize({ cache: data, items: model.allItems(data, userWithDefaults(null), s, Date.now()), settings: s, grades: null, now: Date.now() });
+  const sum = summarize({ cache: data, items: allItemsAt(data, userWithDefaults(null), s, Date.now()), settings: s, grades: null, now: Date.now() });
   eq(sum.courses[0].mismatch, true);
 });
 test('E33', 'every class gets a scale automatically, with guesses labeled', async () => {
@@ -1339,7 +1342,7 @@ const NT = await import('../lib/notify.js');
 const FO = await import('../lib/focus.js');
 const ICS = await import('../lib/ics.js');
 const cls = (raws, ud = {}, settings = null) =>
-  model.allItems({ courses: [{ id: '5', autoNick: 'CSE 143', isClass: true }], items: raws.map((r) => normalizeAssignment(rawA(r), 5)) }, userWithDefaults(ud), withDefaults(settings), NOW);
+  allItemsAt({ courses: [{ id: '5', autoNick: 'CSE 143', isClass: true }], items: raws.map((r) => normalizeAssignment(rawA(r), 5)) }, userWithDefaults(ud), withDefaults(settings), NOW);
 test('G4', 'workload: estimates count on the due day; planned work counts on planned days', () => {
   const items = cls([{ id: 1, name: 'A', due_at: pdt('2026-10-03T23:59') }, { id: 2, name: 'B', due_at: pdt('2026-10-05T23:59') }]);
   const ud = userWithDefaults({ estimates: { 'a:1': 120, 'a:2': 180 }, plans: [{ id: 'p1', itemId: 'a:2', day: '2026-10-02', minutes: 90 }, { id: 'p2', itemId: 'a:2', day: '2026-10-04', minutes: 90 }] });
@@ -1350,19 +1353,19 @@ test('G4', 'finished work doesn’t count', () => {
   eq(PL.workloadByDay(items, userWithDefaults({ estimates: { 'a:1': 60 } }), TZ), {});
 });
 test('C16', 'exam countdown: exams and in-person quizzes, soonest first, with days to go', () => {
-  const all = model.allItems({ courses: [STAT, ACC], items: [normalizeAssignment(rawA({ id: 90, name: 'Syllabus Quiz', due_at: pdt('2026-10-09T23:59'), submission_types: ['online_quiz'], quiz_id: 20 }), '7')] }, userWithDefaults(), withDefaults(null), WED_OCT_7);
+  const all = allItemsAt({ courses: [STAT, ACC], items: [normalizeAssignment(rawA({ id: 90, name: 'Syllabus Quiz', due_at: pdt('2026-10-09T23:59'), submission_types: ['online_quiz'], quiz_id: 20 }), '7')] }, userWithDefaults(), withDefaults(null), WED_OCT_7);
   const list = PL.upcomingTests(all.filter((i) => i.area === 'main'), WED_OCT_7, TZ);
   // Wed Oct 7: ACCT Quiz 1 Wed Oct 14 (7 days), ACCT Exam 1 Thu Oct 22 (15), STAT Exam 1 Fri Oct 30 (23), ACCT Quiz 2 Fri Nov 6 (30), ACCT Exam 2 Tue Nov 17 (41).
   eq(list.map((x) => [x.item.title, x.days]), [['Quiz 1', 7], ['Exam 1', 15], ['Exam 1', 23], ['Quiz 2', 30], ['Exam 2', 41]]);
   ok(!list.some((x) => x.item.title === 'Syllabus Quiz'), 'online quiz is a deadline, not an exam');
 });
 test('C16', 'R E 150 chapter deadlines (“quizzes and writing”) are deadlines, not exams', () => {
-  const all = model.allItems({ courses: [RE], items: [] }, userWithDefaults(), withDefaults(null), WED_OCT_7);
+  const all = allItemsAt({ courses: [RE], items: [] }, userWithDefaults(), withDefaults(null), WED_OCT_7);
   const ch1 = all.find((i) => i.id === 'syl:9:ch1');
   eq([ch1.type, PL.upcomingTests(all.filter((i) => i.area === 'main'), WED_OCT_7, TZ).length, PL.plannableAhead(ch1)], ['assignment', 0, true]);
 });
 test('C16', 'past and finished exams drop off', () => {
-  const all = model.allItems({ courses: [STAT], items: [] }, userWithDefaults(), withDefaults(null), Date.parse('2026-10-31T09:00:00-07:00'));
+  const all = allItemsAt({ courses: [STAT], items: [] }, userWithDefaults(), withDefaults(null), Date.parse('2026-10-31T09:00:00-07:00'));
   eq(PL.upcomingTests(all.filter((i) => i.area === 'main'), Date.parse('2026-10-31T09:00:00-07:00'), TZ).map((x) => x.item.title), ['Exam 2', 'Final exam']);
 });
 test('G6', 'Not planned yet: online quizzes yes, in-person quizzes and exams no', () => {
@@ -1436,7 +1439,7 @@ const NS = (patch = {}) => withDefaults({ notify: { reminderHours: [24, 2], quie
 const cacheOf = (raws, anns = []) => ({ items: raws.map((r) => normalizeAssignment(rawA(r), 5)), announcements: anns, courses: [] });
 const p4eval = (prev, raws, { anns = [], pct = 90, atRisk = [], now = NOW, settings = NS(), ud = {}, system } = {}) => {
   const cache = cacheOf(raws, anns);
-  const items = model.allItems({ ...cache, courses: [{ id: '5', autoNick: 'CSE 143', isClass: true }] }, userWithDefaults(ud), settings, now);
+  const items = allItemsAt({ ...cache, courses: [{ id: '5', autoNick: 'CSE 143', isClass: true }] }, userWithDefaults(ud), settings, now);
   return NT.evaluate({ prev, cache, items, summary: { ...sum5(pct, atRisk), system }, settings, now, tz: TZ, nickOf: () => 'CSE 143' });
 };
 test('H4', 'nothing fires on the first run', () => {
@@ -1546,7 +1549,7 @@ test('G10', 'STAT 220 exams at the syllabus times (PDT before Nov 1, PST after)'
   eq(byId(add, 'syl:8:final').location, 'SCI 260');
 });
 test('G10', 'exams are typed as exams and show on main views', () => {
-  const items = model.allItems({ courses: [STAT], items: [] }, userWithDefaults(), withDefaults(null), NOW);
+  const items = allItemsAt({ courses: [STAT], items: [] }, userWithDefaults(), withDefaults(null), NOW);
   const e1 = byId(items, 'syl:8:e1');
   eq([e1.type, e1.area, e1.kind], ['exam', 'main', 'event']);
 });
@@ -1561,9 +1564,20 @@ test('G10', 'a Canvas exam on another day: syllabus date kept, difference explai
   eq([e1.dueAt, e1.canvasDate], ['2026-10-30T22:30:00.000Z', canvasExam.dueAt]);
   ok(/Canvas lists “Exam 1” on Nov 4/.test(e1.descriptionHtml), e1.descriptionHtml);
 });
+test('K2', 'school times use the Canvas profile’s zone; shown times use the computer’s', () => {
+  const { schoolTz, userTz } = time;
+  const here = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  eq([schoolTz('America/New_York'), schoolTz(null), userTz('America/New_York')], ['America/New_York', here, here]);
+});
+test('K2', 'a syllabus lecture at 3:30 PM is 3:30 PM at school, whatever zone this computer is in', () => {
+  const lec = allItemsAt({ courses: [STAT], items: [] }, userWithDefaults(), withDefaults(null), NOW).find((i) => i.classMeeting && !i.cancelled);
+  const ny = model.allItems({ profile: { timeZone: 'America/New_York' }, courses: [STAT], items: [] }, userWithDefaults(), withDefaults(null), NOW).find((i) => i.id === lec.id);
+  eq([time.formatTime(lec.dueAt, TZ), time.formatTime(ny.dueAt, 'America/New_York')].map(norm), [norm(time.formatTime(lec.dueAt, TZ)), norm(time.formatTime(lec.dueAt, TZ))]);
+  ok(lec.dueAt !== ny.dueAt, 'a school in another zone moves the real time');
+});
 test('G10', 'an undated Canvas exam gets the syllabus date', () => {
   const undated = normalizeAssignment(rawA({ id: 32, name: 'Midterm 2', due_at: null }), '8');
-  const items = model.allItems({ courses: [STAT], items: [undated] }, userWithDefaults(), withDefaults(null), NOW);
+  const items = allItemsAt({ courses: [STAT], items: [undated] }, userWithDefaults(), withDefaults(null), NOW);
   const it = byId(items, 'a:32');
   eq([it.dueAt, it.dateFrom, !!byId(items, 'syl:8:e2')], ['2026-11-20T23:30:00.000Z', 'syllabus', false]);
 });
@@ -1617,7 +1631,7 @@ test('C14', 'an in-person quiz starts at its time (a calendar block), like an in
   eq([startsRather(paperQuiz), startsRather(onlineQuiz)], [true, false]);
 });
 test('G10', 'ACCT 210 quizzes are typed as quizzes', () => {
-  const items = model.allItems({ courses: [ACC], items: [] }, userWithDefaults(), withDefaults(null), NOW);
+  const items = allItemsAt({ courses: [ACC], items: [] }, userWithDefaults(), withDefaults(null), NOW);
   eq([byId(items, 'syl:7:q1').type, byId(items, 'syl:7:e1').type], ['quiz', 'exam']);
 });
 test('G10', 'ACCT 210: 12 Canvas homework deadlines, skipped on days Canvas lists', () => {
@@ -1685,9 +1699,9 @@ test('G11', 'unknown section: no quiz section times are guessed', () => {
   eq(add.filter((i) => i.id.startsWith('syl:8:qs:')).length, 0);
 });
 test('G11', 'class meetings stay off main views; both toggles turn things off', () => {
-  const items = model.allItems({ courses: [STAT], items: [] }, userWithDefaults(), withDefaults(null), NOW);
+  const items = allItemsAt({ courses: [STAT], items: [] }, userWithDefaults(), withDefaults(null), NOW);
   eq(byId(items, 'syl:8:lec:2026-10-07').area, 'classes');
-  const off = model.allItems({ courses: [STAT], items: [] }, userWithDefaults(), withDefaults({ features: { syllabusDates: false, classSchedule: false } }), NOW);
+  const off = allItemsAt({ courses: [STAT], items: [] }, userWithDefaults(), withDefaults({ features: { syllabusDates: false, classSchedule: false } }), NOW);
   eq(off.filter((i) => i.source === 'syllabus').length, 0);
 });
 test('B7', 'both syllabus features have a Settings toggle', () => ok(['syllabusDates', 'classSchedule'].every((id) => FEATURES.some((f) => f.id === id))));
@@ -1987,7 +2001,7 @@ test('J3', 'late at night with nothing overdue: sleepy', () => {
   eq([g.title, g.mood], ['Still up?', 'sleepy']);
 });
 test('J3', 'the next class today, with room', () => {
-  const items = model.allItems({ courses: [STAT], items: [] }, userWithDefaults(), withDefaults(null), NOW);
+  const items = allItemsAt({ courses: [STAT], items: [] }, userWithDefaults(), withDefaults(null), NOW);
   const g = MO.greeting({ items: items.filter((i) => i.area === 'main'), classes: items.filter((i) => i.area === 'classes'), now: NOW, tz: TZ });
   ok(g.lines.includes('Next class: STAT 220 Quiz section AF at 4:30 PM in SOC 234.'), g.lines.join(' / '));
 });
@@ -2006,7 +2020,7 @@ test('J4', 'dates: today, tomorrow, weekdays, next week, 11/27, Nov 26', () => {
 });
 test('J4', '“quiz section” is a class meeting, not a quiz', () => eq([AK.meetingKind(AK.normalize('my stat quiz section')), AK.meetingKind(AK.normalize('when is my quiz')), AK.meetingKind(AK.normalize('lecture tomorrow'))], ['quiz section', null, 'lecture']));
 const statData = (now) => {
-  const all = model.allItems({ courses: [STAT], items: [] }, userWithDefaults(), withDefaults(null), now);
+  const all = allItemsAt({ courses: [STAT], items: [] }, userWithDefaults(), withDefaults(null), now);
   return { now, tz: TZ, items: all.filter((i) => i.area === 'main'), classes: all.filter((i) => i.area === 'classes'), courses: [{ id: '8', nick: 'STAT 220' }] };
 };
 test('J4', 'why no STAT quiz section next week (asked Tue Nov 17): Thanksgiving Thursday, Tuesday still on', () => {
@@ -2020,7 +2034,7 @@ test('J4', 'why no lecture on an exam day: the exam takes the slot', () => {
   eq(a.text, 'On Fri, Oct 30, your lecture is Exam 1: same time (3:30 PM) and place, SCI 260, but you’re taking the exam.');
 });
 const accData = (now) => {
-  const all = model.allItems({ courses: [ACC], items: [] }, userWithDefaults(), withDefaults(null), now);
+  const all = allItemsAt({ courses: [ACC], items: [] }, userWithDefaults(), withDefaults(null), now);
   return { now, tz: TZ, items: all.filter((i) => i.area === 'main'), classes: all.filter((i) => i.area === 'classes'), courses: [{ id: '7', nick: 'ACCT 210' }] };
 };
 const WED_OCT_7 = Date.parse('2026-10-07T10:00:00-07:00');
@@ -2035,7 +2049,7 @@ test('J4', 'the same question for the whole week gives the reason, then what’s
 });
 test('J4', 'homework due that day (even if Canvas made it a quiz) doesn’t replace quiz section', () => {
   const d = accData(WED_OCT_7);
-  const all = model.allItems({ courses: [ACC], items: [normalizeAssignment(rawA({ id: 72, name: 'Chapter 2 Homework', due_at: pdt('2026-10-14T23:59'), submission_types: ['online_quiz'], quiz_id: 9 }), '7')] }, userWithDefaults(), withDefaults(null), WED_OCT_7);
+  const all = allItemsAt({ courses: [ACC], items: [normalizeAssignment(rawA({ id: 72, name: 'Chapter 2 Homework', due_at: pdt('2026-10-14T23:59'), submission_types: ['online_quiz'], quiz_id: 9 }), '7')] }, userWithDefaults(), withDefaults(null), WED_OCT_7);
   const a = AK.answer('why don’t i have an accounting quiz section on wednesday next week', { ...d, items: all.filter((i) => i.area === 'main') });
   eq(a.list.map((x) => x.title), ['Quiz 1']);
 });
@@ -2075,7 +2089,7 @@ group('No grade until something is graded (E7)');
 test('E7', 'ACCT with nothing graded: n/a, not 100% from the assumed professionalism points', async () => {
   const { summarize } = await import('../lib/gradeSummary.js');
   const cache = { courses: [{ ...ACC, groups: [], score: null }], items: [normalizeAssignment(rawA({ id: 70, name: 'Ch 1 homework', due_at: pdt('2026-10-09T23:59') }), '7')] };
-  const sum = summarize({ cache, items: model.allItems(cache, userWithDefaults(), withDefaults(null), NOW), settings: withDefaults(null), grades: null, now: NOW });
+  const sum = summarize({ cache, items: allItemsAt(cache, userWithDefaults(), withDefaults(null), NOW), settings: withDefaults(null), grades: null, now: NOW });
   const c = sum.courses[0];
   eq([c.noGradesYet, c.pct, c.gp, c.atRisk, sum.quarter.gpa], [true, null, null, false, null]);
 });
@@ -2083,7 +2097,7 @@ test('E7', 'one graded assignment and the grade shows', async () => {
   const { summarize } = await import('../lib/gradeSummary.js');
   const graded = normalizeAssignment(rawA({ id: 71, name: 'Ch 1 homework', due_at: pdt('2026-09-29T23:59'), assignment_group_id: 9, submission: { workflow_state: 'graded', submitted_at: pdt('2026-09-29T20:00'), score: 9 } }), '7');
   const cache = { courses: [{ ...ACC, groups: [], score: null }], items: [graded] };
-  const c = summarize({ cache, items: model.allItems(cache, userWithDefaults(), withDefaults(null), NOW), settings: withDefaults(null), grades: null, now: NOW }).courses[0];
+  const c = summarize({ cache, items: allItemsAt(cache, userWithDefaults(), withDefaults(null), NOW), settings: withDefaults(null), grades: null, now: NOW }).courses[0];
   eq([c.noGradesYet, c.pct != null], [false, true]);
 });
 
@@ -2093,7 +2107,7 @@ test('E33', 'ACCT’s class details open on every tab, with the assumed professi
   const { ui } = await import('../ui/actions.js');
   const graded = normalizeAssignment(rawA({ id: 71, name: 'Ch 1 homework', due_at: pdt('2026-09-29T23:59'), submission: { workflow_state: 'graded', submitted_at: pdt('2026-09-29T20:00'), score: 9 } }), '7');
   const cache = { courses: [{ ...ACC, groups: [], score: null }], items: [graded] };
-  const grades = summarize({ cache, items: model.allItems(cache, userWithDefaults(), withDefaults(null), NOW), settings: withDefaults(null), grades: null, now: NOW });
+  const grades = summarize({ cache, items: allItemsAt(cache, userWithDefaults(), withDefaults(null), NOW), settings: withDefaults(null), grades: null, now: NOW });
   const ctx = { grades, now: NOW, tz: TZ, colorOf: () => null, nickOf: () => 'ACCT 210', allItems: [], items: [] };
   const text = (nodes) => [nodes].flat(9).filter(Boolean).map((n) => n.textContent || '').join(' ');
   const saved = ui.gradeTab;

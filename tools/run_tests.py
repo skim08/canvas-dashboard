@@ -20,10 +20,10 @@ def main():
     try:
         time.sleep(1)
         args = [chrome, "--headless=new", "--no-first-run", "--no-sandbox", "--disable-gpu", f"--user-data-dir={profile}", "--virtual-time-budget=120000", "--dump-dom", f"http://127.0.0.1:{port}/src/tests/index.html"]
-        # The tests are written for a computer on Pacific time (where Neko started), like the
-        # sample student's Canvas. GitHub's machines use UTC, so set it explicitly.
-        env = {**os.environ, "TZ": "America/Los_Angeles"}
-        dom = subprocess.run(args, capture_output=True, text=True, timeout=300, env=env).stdout
+        # No time zone is forced: GitHub's machines run on UTC while the sample student's
+        # school is on Pacific time, which checks that school times are placed in the
+        # school's zone, not the computer's (K2).
+        dom = subprocess.run(args, capture_output=True, text=True, timeout=300).stdout
     finally:
         server.terminate()
         shutil.rmtree(profile, ignore_errors=True)

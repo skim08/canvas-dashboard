@@ -1185,6 +1185,7 @@ A feature always lands in the same phase as, or a later phase than, any feature 
 
 #### K2 · Your time zone
 - **Status:** [x] done — dates and times use your computer’s time zone (Canvas’s profile zone only if the computer doesn’t give one). Tested with Eastern time across the November daylight-saving change · **Phase:** 7
+- **Note (2026-11-30):** times are now handled in two zones. Times are *shown* in your computer's zone. Clock times from your school (syllabus class times and exams, class times you type in, office hours) are *placed* in your Canvas profile's zone. Before, both used the computer's zone, so a laptop set to another zone (traveling, or a machine on UTC) moved lectures to the wrong hour. Tests now pass on both Pacific and UTC computers, and GitHub runs them on UTC. Shipped in 0.4.1.
 - **What:** Dates and times use your computer's time zone instead of Pacific time.
 - **Done when:** All dates, "due today", calendars, reminders and syllabus times use the computer's time zone, with tests for a non-Pacific zone and a daylight-saving change.
 

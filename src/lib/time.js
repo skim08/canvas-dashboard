@@ -4,16 +4,26 @@
 // Only a fallback for pure functions called without a zone (tests pin their own).
 export const DEFAULT_TZ = 'America/Los_Angeles';
 
-// K2: the time zone your computer is set to; Canvas's profile zone if the computer
-// doesn't say; Pacific as a last resort.
-export function userTz(canvasTz = null) {
+function computerTz() {
   try {
-    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    if (tz) return tz;
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || null;
   } catch {
-    /* fall through */
+    return null;
   }
-  return canvasTz || DEFAULT_TZ;
+}
+
+// K2: the time zone times are SHOWN in: your computer's (so a deadline reads in the
+// time where you are); Canvas's profile zone if the computer doesn't say; Pacific last.
+export function userTz(canvasTz = null) {
+  return computerTz() || canvasTz || DEFAULT_TZ;
+}
+
+// K2: the time zone your SCHOOL's clock times are in ("Lecture 3:30 PM" in a syllabus,
+// class times you type in, office hours): your Canvas profile's zone, else your
+// computer's. Turning those into real times with this zone keeps them right when your
+// computer is set to a different zone (traveling, or a laptop set to UTC).
+export function schoolTz(canvasTz = null) {
+  return canvasTz || computerTz() || DEFAULT_TZ;
 }
 
 const partsCache = new Map();

@@ -2,6 +2,10 @@
 
 Newest first. One entry per version published on the Chrome Web Store (0.3.0 was never published; its changes are in 0.4.0). The app shows the newest entry once after an update (Settings → What's new). Keep this file, `src/lib/changelog.js` and the version in `manifest.json` in step; a test checks.
 
+## 0.4.1 (2026-11-30)
+
+- Class times, exams from your syllabus and office hours now stay at the right time even when your computer is set to a different time zone than your school (for example, while traveling).
+
 ## 0.4.0 (2026-11-05)
 
 - Inbox tab: your Canvas messages in their own tab, with Unread, Starred, Sent and Archived views and a filter by class.

@@ -1,7 +1,7 @@
 // Derived views over cached Canvas data + the owner's personal data.
 // Pure functions (no DOM, no storage) so they can be unit tested.
 
-import { dayKey, addDays, dayDiff, weekOf, DEFAULT_TZ, instantAt, weekdayOfKey, userTz } from './time.js';
+import { dayKey, addDays, dayDiff, weekOf, DEFAULT_TZ, instantAt, weekdayOfKey, userTz, schoolTz } from './time.js';
 import { findProfile } from './profiles.js';
 import { expandEvents } from './events.js';
 import { COURSE_COLORS } from './defaults.js';
@@ -195,11 +195,12 @@ export function allItems(cache, ud, settings, now) {
     sub: null,
     expectsSubmission: false,
   }));
-  const tz = userTz(cache?.profile?.timeZone);
+  const tz = userTz(cache?.profile?.timeZone); // your own events: the time where you are
+  const school = schoolTz(cache?.profile?.timeZone); // K2: syllabus, class and office-hour times are your school's clock
   const visible = courses.filter((c) => !hiddenCourses.has(c.id) && !c.unavailable);
-  const sessions = ud.officeHours || courses.some((c) => findProfile(c)?.officeHours) ? officeHourSessions(visible, ud, cache?.items || [], now, tz) : [];
+  const sessions = ud.officeHours || courses.some((c) => findProfile(c)?.officeHours) ? officeHourSessions(visible, ud, cache?.items || [], now, school) : [];
   // G10, G11: exams, deadlines and class meetings from your syllabi.
-  const syl = syllabusSchedule(visible, cache?.items || [], { tz, dates: settings.features?.syllabusDates !== false, classes: settings.features?.classSchedule !== false, classTimes: ud.classTimes || {} });
+  const syl = syllabusSchedule(visible, cache?.items || [], { tz: school, dates: settings.features?.syllabusDates !== false, classes: settings.features?.classSchedule !== false, classTimes: ud.classTimes || {} });
   const canvas = (cache?.items || []).map((i) => (syl.patch[i.id] ? { ...i, ...syl.patch[i.id] } : i));
   // G12: your own events, one item per occurrence.
   const own = settings.features?.customEvents !== false ? expandEvents(ud.events || [], { tz }) : [];

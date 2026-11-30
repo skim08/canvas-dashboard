@@ -3,6 +3,13 @@
 
 export const CHANGES = [
   {
+    version: '0.4.1',
+    date: '2026-11-30',
+    items: [
+      'Class times, exams from your syllabus and office hours now stay at the right time even when your computer is set to a different time zone than your school (for example, while traveling).',
+    ],
+  },
+  {
     version: '0.4.0',
     date: '2026-11-05',
     items: [
