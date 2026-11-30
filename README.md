@@ -1,10 +1,12 @@
 # Neko
 
+[![Tests](https://github.com/skim08/canvas-dashboard/actions/workflows/tests.yml/badge.svg)](https://github.com/skim08/canvas-dashboard/actions/workflows/tests.yml) [![Chrome Web Store](https://img.shields.io/chrome-web-store/v/ibclpkpjchlbpmfackdopopoghoecaeo?label=Chrome%20Web%20Store)](https://chromewebstore.google.com/detail/neko/ibclpkpjchlbpmfackdopopoghoecaeo) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 A clean, private dashboard that works with Canvas. It's a Chrome extension that replaces the new-tab page with one calm view of everything due, your grades and GPA, a real calendar and your syllabus dates. It reads Canvas with the login you already have and keeps everything on your computer: no account, no server, no analytics.
 
 **Install:** [Chrome Web Store](https://chromewebstore.google.com/detail/neko/ibclpkpjchlbpmfackdopopoghoecaeo) · **Website:** [skim08.github.io/canvas-dashboard](https://skim08.github.io/canvas-dashboard/) · **How it was built with AI:** [BUILDING.md](BUILDING.md)
 
-*Not affiliated with Instructure (the makers of Canvas) or any school.*
+*Live on the Chrome Web Store (version 0.4.0). Not affiliated with Instructure (the makers of Canvas) or any school.*
 
 ![Home: what's due, your grades and upcoming exams, with Neko's daily summary](docs/img/1-home.jpg)
 
@@ -39,7 +41,7 @@ A clean, private dashboard that works with Canvas. It's a Chrome extension that 
   - The public build only reads from Canvas, except for messages you choose to send or manage, and asks Chrome for the minimum permissions.
   - A strict content security policy, and Canvas HTML is sanitized before it's shown.
 - **Tested:**
-  - 354 browser tests, including hand-calculated grade and GPA math.
+  - 355 browser tests, including hand-calculated grade and GPA math.
   - Build tests that check the published zip.
   - Design checks: design tokens only, and WCAG AA contrast in every theme.
 - **Spec-driven:** [`SPEC.md`](SPEC.md) lists every feature with acceptance criteria and status. [`CLAUDE.md`](CLAUDE.md) holds the working rules.
@@ -70,6 +72,7 @@ It uses sample data. Add `?scenario=setup`, `otherschool`, `expired`, `offline` 
 | `python3 tools/lint_css.py` | Checks that only design tokens are used |
 | `python3 tools/contrast.py` | Checks WCAG AA contrast |
 | `python3 tools/test_builds.py` | Checks the owner, public and beta builds |
+| `python3 tools/run_tests.py` | Runs all browser tests in headless Chrome (GitHub Actions runs this and every check on each push) |
 | `python3 tools/make_screenshots.py` | Retakes every screenshot (store, website and this README) from the current code, in demo mode |
 | `python3 tools/make_icons.py` | Redraws the extension icon at every size |
 | `python3 tools/build_zip.py` | Builds the public Chrome Web Store zip (read-only except Canvas messages) (`--beta` for a beta zip plus install steps) |
@@ -83,8 +86,12 @@ It uses sample data. Add `?scenario=setup`, `otherschool`, `expired`, `offline` 
 | `src/tests/` | Browser tests and sample data |
 | `docs/` | Landing site on GitHub Pages, with the privacy policy and terms |
 | `store/` | Chrome Web Store listing notes |
-| `tools/` | Checks, build and dev server |
+| `tools/` | Checks, test runner, build, screenshots, icons and dev server |
 
 ## Privacy
 
 Everything stays in Chrome on your computer. The extension never sees your password, has no server and sends nothing to the developer or anyone else. See the [privacy policy](https://skim08.github.io/canvas-dashboard/privacy.html).
+
+## License
+
+[MIT](LICENSE). Neko works with Canvas but isn't affiliated with Instructure or any school; Canvas is a trademark of Instructure, Inc.

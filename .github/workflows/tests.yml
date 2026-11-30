@@ -1,0 +1,25 @@
+# Runs every check and all browser tests on each push and pull request.
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Extension check (manifest, imports, only your school's Canvas is contacted)
+        run: python tools/check_extension.py
+      - name: Design tokens
+        run: python tools/lint_css.py
+      - name: Contrast (WCAG AA in every theme)
+        run: python tools/contrast.py
+      - name: Build tests (public zip is read-only except messages, nothing personal)
+        run: python tools/test_builds.py
+      - name: Browser tests (headless Chrome)
+        run: python tools/run_tests.py

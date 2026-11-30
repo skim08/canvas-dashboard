@@ -6,11 +6,12 @@ Neko was built with [Claude Code](https://claude.com/claude-code) as an AI pair 
 
 | | |
 |---|---|
-| Features in the spec | 144, each with acceptance criteria |
-| Build phases | 7, each approved before the next started |
-| Automated tests | 325 browser tests plus build checks |
-| Code | about 13,500 lines of plain JavaScript, no dependencies |
+| Features in the spec | 156, each with acceptance criteria |
+| Build phases | 9, each approved before the next started |
+| Automated tests | 355 browser tests plus build, privacy, design and contrast checks |
+| Code | about 14,400 lines of plain JavaScript, no dependencies |
 | Network hosts contacted | 1: the Canvas site the user picks |
+| Releases on the Chrome Web Store | 0.2.0 (launch) and 0.4.0 (post-launch update) |
 
 ## The process
 
@@ -38,6 +39,8 @@ The rules turned "build me a dashboard" into a sequence of small, checkable step
 | 5 | Extras |
 | 6 | Look and feel: theme, mascot |
 | 7 | Making it work for any student, and publishing |
+| 8 | After launch: fixes and features from real users' feedback |
+| 9 | Inbox and Canvas groups, including the first write the public version allows |
 
 **4. Tests the AI can't fake.** Grade and GPA math is tested against values I worked out by hand. Examples: a weighted course with a dropped quiz, a class graded out of 600 points, and a 3-class GPA of 3.12. Tools check the rest:
 
@@ -54,7 +57,7 @@ The rules turned "build me a dashboard" into a sequence of small, checkable step
 ## Decisions I made, and why
 
 - **Everything stays on the computer.** No server, no account, no analytics. Grades are private, and the simplest way to protect them is to never collect them.
-- **Read-only public version.** My own copy can submit assignments and post replies. The published version only reads. That way it asks Chrome for fewer permissions, and a bug can never change anything on a student's Canvas.
+- **Read-only public version, with one deliberate exception.** My own copy can submit assignments and post replies. The published version only reads, so it asks Chrome for fewer permissions and a bug can't change a student's Canvas. In 0.4.0 I chose to allow exactly one kind of write, Canvas messages, because students asked to message instructors without leaving the dashboard. The guard allows only the specific message requests (by method and address), and tests prove everything else is still refused.
 - **Works at any school.** It started hard-wired to UW. Phase 7 added choosing your school, letter or decimal grades, semesters or quarters, and syllabus import, so the code no longer assumes my classes.
 - **Demo mode.** Chrome Web Store reviewers (and anyone curious) can't log in to my Canvas, so a made-up student shows every feature with no network access.
 - **A friendly face.** Neko, a cat drawn in code, greets you with a summary of your day and answers questions about your schedule.
@@ -66,8 +69,20 @@ The rules turned "build me a dashboard" into a sequence of small, checkable step
 - **Syllabi without libraries.** Chrome extensions can't load remote code, so PDF and Word syllabi are read with the browser's built-in decompressor and a small hand-written parser. Every date found is shown with the line it came from, so the student can check it before it's saved.
 - **Course codes outside UW.** Testing a made-up semester school showed that 4-digit course numbers (like BIO 1510) weren't recognized as classes. The detector was widened before launch.
 
+## After launch
+
+Publishing was the start, not the end. Friends installed it, and what didn't work for them (or for me, as a daily user) became the 0.4.0 update:
+
+- **A friend's classes never showed up as time blocks.** Canvas doesn't share class meeting times, and their syllabi didn't list them either. Students can now type class times in, and a "Finish setting up" card shows which classes still need them.
+- **A class showed "At risk" when it wasn't.** One of my instructors posts each assignment the week it's due, and grades out of a fixed total counted the unposted points as zeros. They now count as work still to come, at your current pace, with hand-calculated tests.
+- **I kept leaving the dashboard to answer messages.** That became the Inbox tab, Canvas groups, and the one write the public version allows (see above).
+
+Before submitting 0.4.0, I asked Claude for a full review of the patch: every screen in light and dark mode, plus a line-by-line code review by separate reviewers. It found about 20 issues, which were all fixed before release. The most serious: Canvas has a bulk "update conversations" request that can also delete them, and the first version of the message guard would have allowed it. The guard now checks the request method and exact address, and a test sends that exact request to prove it's refused.
+
 ## What I learned
 
 - An AI pair programmer is fast, but a clear spec, small phases and tests with known answers are what make the result trustworthy.
 - Writing acceptance criteria forced me to decide what "done" means before any code existed.
 - Privacy has to be checked by tools, not remembered.
+- Real users find what you can't. Every post-launch feature came from someone else's classes behaving differently from mine.
+- Every new permission needs its own threat model. Allowing "just messages" was only safe once I knew exactly which requests that included.
