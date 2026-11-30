@@ -90,6 +90,10 @@ for r in refs:
     if r not in shipped: problems.append(f"manifest names {r}, which isn't in the zip")
 if manifest.get("host_permissions"): problems.append("public manifest still asks for a host")
 for p in files:
+    # Private words are checked in every text file that ships (license, HTML, CSS too), not just code.
+    if p.endswith((".html", ".css", ".json", ".md", ".txt")) or os.path.basename(p) == "LICENSE":
+        text = content(p)
+        if any(w in text for w in PRIVATE): problems.append(f"{p}: contains private details (a word from owner-data/private-words.txt)")
     if not p.endswith(".js"): continue
     src = content(p)
     for kind, imp in re.findall(r"""(import\s*\(|(?:^|\s)(?:import|from))\s*['"](\.{1,2}/[^'"]+)['"]""", src, re.M):
