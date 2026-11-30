@@ -60,7 +60,7 @@ def public_manifest():
     # "cookies" stays (K25): messages need Canvas's CSRF token.
     m.pop("host_permissions", None)  # Instructure's upload host was only for F13
     if BETA:
-        m["name"] = f"{m['name']} (Beta)"
+        m["name"] = f"{m['short_name']} (Beta)"
         m["version_name"] = f"{m['version']} beta"
     return m
 
@@ -134,7 +134,7 @@ if problems:
     print("\n".join(problems)); sys.exit(1)
 
 os.makedirs(OUT, exist_ok=True)
-name = re.sub(r"[^a-z0-9]+", "-", json.load(open("manifest.json"))["name"].lower()).strip("-")
+name = re.sub(r"[^a-z0-9]+", "-", json.load(open("manifest.json"))["short_name"].lower()).strip("-")  # the zip is neko-<version>.zip
 out = os.path.join(OUT, f"{name}-{manifest['version']}{'-beta' if BETA else ''}.zip")
 with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
     z.writestr("manifest.json", json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")

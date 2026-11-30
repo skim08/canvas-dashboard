@@ -5,6 +5,7 @@ Newest first. One entry per version published on the Chrome Web Store (0.3.0 was
 ## 0.4.1 (2026-11-30)
 
 - Class times, exams from your syllabus and office hours now stay at the right time even when your computer is set to a different time zone than your school (for example, while traveling).
+- If Canvas doesn't report your time zone, Neko uses your computer's instead of assuming Pacific time. Syllabus import also uses your local date.
 
 ## 0.4.0 (2026-11-05)
 

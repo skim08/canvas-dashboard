@@ -7,6 +7,7 @@ export const CHANGES = [
     date: '2026-11-30',
     items: [
       'Class times, exams from your syllabus and office hours now stay at the right time even when your computer is set to a different time zone than your school (for example, while traveling).',
+      'If Canvas doesn’t report your time zone, Neko uses your computer’s instead of assuming Pacific time. Syllabus import also uses your local date.',
     ],
   },
   {

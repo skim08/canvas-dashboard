@@ -40,8 +40,8 @@ It doesn't ask for any always-on host access. No remote code is loaded: everythi
 
 ## Name and wording rules (K22)
 
-- The name is **Neko** (`APP_NAME` in `src/lib/env.js` and `manifest.json`). Store title idea: “Neko: a calm dashboard for your classes”.
-- Say "works with Canvas", never "Canvas Dashboard", "official" or "for Canvas by…". Don't use "Canvas" as part of the name.
+- The brand is **Neko** (`APP_NAME` in `src/lib/env.js`, and `short_name` in `manifest.json`). The store title (`name` in `manifest.json`) is **“Neko: Student Planner for Canvas – Grades & GPA”** (approved 2026-11-30): top extensions in Canvas and student-planner searches all put those keywords in the title.
+- Say "works with Canvas" or "for Canvas" (what it works with), never "Canvas Dashboard", "official", "Canvas's" or "by Canvas". Canvas is never the brand: the name is Neko.
 - Never use the Canvas or Instructure logo or colors. The icon is the extension's own.
 - Wherever the name appears, say it isn't affiliated: the manifest description, the store text, the site footer, setup, Settings → About and the beta INSTALL.md.
 

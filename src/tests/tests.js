@@ -1569,6 +1569,11 @@ test('K2', 'school times use the Canvas profile’s zone; shown times use the co
   const here = Intl.DateTimeFormat().resolvedOptions().timeZone;
   eq([schoolTz('America/New_York'), schoolTz(null), userTz('America/New_York')], ['America/New_York', here, here]);
 });
+test('K2', 'a missing or unknown Canvas time zone falls back to this computer’s, never crashes', () => {
+  const here = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  eq([time.validTz('Not/A_Zone'), time.validTz(null), time.validTz('America/Chicago'), time.schoolTz('Not/A_Zone'), time.schoolTz(undefined)], [null, null, 'America/Chicago', here, here]);
+  ok(allItemsAt({ profile: { timeZone: 'Not/A_Zone' }, courses: [STAT], items: [] }, userWithDefaults(), withDefaults(null), NOW).length > 0, 'still builds the schedule');
+});
 test('K2', 'a syllabus lecture at 3:30 PM is 3:30 PM at school, whatever zone this computer is in', () => {
   const lec = allItemsAt({ courses: [STAT], items: [] }, userWithDefaults(), withDefaults(null), NOW).find((i) => i.classMeeting && !i.cancelled);
   const ny = model.allItems({ profile: { timeZone: 'America/New_York' }, courses: [STAT], items: [] }, userWithDefaults(), withDefaults(null), NOW).find((i) => i.id === lec.id);

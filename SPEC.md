@@ -1312,6 +1312,7 @@ A feature always lands in the same phase as, or a later phase than, any feature 
 
 #### K22 · "Works with Canvas" wording
 - **Status:** [x] done — the name is Neko. The manifest says “A clean, private dashboard that works with Canvas. Not affiliated with Instructure or any school.” The store text, site, setup, About and beta INSTALL.md say “works with Canvas” and carry the not-affiliated note; wording rules are in `store/LISTING.md`; `tools/check_extension.py` enforces the manifest and site notes. No Canvas logo anywhere · **Phase:** 7
+- **Note (2026-11-30, approved by the owner):** the Chrome Web Store title (the manifest `name`) is now **“Neko: Student Planner for Canvas – Grades & GPA”**, so students who search for “canvas”, “student planner” or “GPA” find it and can tell at a glance what it's for. “Canvas” appears only as “for Canvas” (what it works with), never as the brand; the app itself, the icon label (`short_name`) and the site still say “Neko”. The manifest description keeps “works with Canvas” and “Not affiliated with Instructure”, which `tools/check_extension.py` still enforces.
 - **What:** Describe the product without implying it's affiliated with Instructure.
 - **Done when:**
   - The name stays a placeholder until the owner chooses.

@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Neko",
+  "name": "Neko: Student Planner for Canvas – Grades & GPA",
   "short_name": "Neko",
-  "description": "A clean, private dashboard that works with Canvas. Not affiliated with Instructure or any school.",
+  "description": "Due dates, grades, GPA and your class calendar on every new tab. Private, free, works with Canvas. Not affiliated with Instructure.",
   "version": "0.4.1",
   "minimum_chrome_version": "116",
   "icons": {

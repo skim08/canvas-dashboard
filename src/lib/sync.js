@@ -8,7 +8,7 @@ import { fromCanvasScheme } from './scaleParse.js';
 import { normalizeAnnouncement, normalizeConversation, normalizeTabs, normalizePerson, normalizeGroup as normalizeCanvasGroup, normalizePage, normalizeFile } from './contentNormalize.js';
 
 export const INDEX_MAX_AGE = 6 * 3600 * 1000; // F12: page and file names, refreshed every 6 hours
-import { dayKey, DEFAULT_TZ, userTz } from './time.js';
+import { dayKey, DEFAULT_TZ, userTz, validTz } from './time.js';
 import { CANVAS_ORIGIN } from './env.js';
 import { allItems, courseNick } from './model.js';
 import { withDefaults, userWithDefaults } from './defaults.js';
@@ -170,7 +170,7 @@ export async function fetchEverything() {
 
   return {
     fetchedAt: Date.now(),
-    profile: { id: profile.id != null ? String(profile.id) : null, name: profile.short_name || profile.name || '', fullName: profile.name || '', timeZone: profile.time_zone || DEFAULT_TZ, calendarFeed: profile.calendar?.ics || null }, // G8
+    profile: { id: profile.id != null ? String(profile.id) : null, name: profile.short_name || profile.name || '', fullName: profile.name || '', timeZone: validTz(profile.time_zone), /* K2: null when Canvas doesn't say, so your computer's zone is used */ calendarFeed: profile.calendar?.ics || null }, // G8
     courses,
     items: [...perCourse.flat(), ...plannerItems],
     announcements: announcements.map(normalizeAnnouncement).sort((a, b) => new Date(b.postedAt) - new Date(a.postedAt)),

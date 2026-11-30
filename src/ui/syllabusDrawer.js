@@ -12,7 +12,7 @@ import { htmlToText } from '../lib/sanitize.js';
 import { extractSyllabus, toSyllabus, fromSyllabus } from '../lib/syllabusImport.js';
 import { placesClassMeetings } from '../lib/syllabus.js';
 import { findProfile } from '../lib/profiles.js';
-import { formatDate } from '../lib/time.js';
+import { formatDate, dayKey, userTz } from '../lib/time.js';
 import { aiExtract, aiReady } from './syllabusAI.js';
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -35,7 +35,7 @@ function termOf(course) {
 
 async function run(course, text, from) {
   const s = st(course.id);
-  const ctx = { today: new Date().toISOString().slice(0, 10), ...termOf(course) };
+  const ctx = { today: dayKey(Date.now(), userTz(state.cache?.profile?.timeZone)), ...termOf(course) }; // your local date, not UTC's
   let found = extractSyllabus(text, ctx);
   // Chrome's on-device AI, when this computer has it, fills in what patterns missed.
   if (await aiReady()) {
