@@ -11,7 +11,7 @@ Neko was built with [Claude Code](https://claude.com/claude-code) as an AI pair 
 | Automated tests | 358 browser tests plus build, privacy, design and contrast checks |
 | Code | about 14,400 lines of plain JavaScript, no dependencies |
 | Network hosts contacted | 1: the Canvas site the user picks |
-| Releases on the Chrome Web Store | 0.2.0 (launch) and 0.4.0 (post-launch update) |
+| Releases on the Chrome Web Store | 0.2.0 (launch), 0.4.0 (post-launch update) and 0.4.1 (time zone fixes) |
 
 ## The process
 
