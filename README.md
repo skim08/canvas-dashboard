@@ -6,7 +6,7 @@ A clean, private dashboard that works with Canvas. It's a Chrome extension that 
 
 **Install:** [Chrome Web Store](https://chromewebstore.google.com/detail/neko/ibclpkpjchlbpmfackdopopoghoecaeo) · **Website:** [skim08.github.io/canvas-dashboard](https://skim08.github.io/canvas-dashboard/) · **How it was built with AI:** [BUILDING.md](BUILDING.md)
 
-*Live on the Chrome Web Store (version 0.4.0). Not affiliated with Instructure (the makers of Canvas) or any school.*
+*Live on the Chrome Web Store (version 0.4.1). Not affiliated with Instructure (the makers of Canvas) or any school.*
 
 ![Home: what's due, your grades and upcoming exams, with Neko's daily summary](docs/img/1-home.jpg)
 
