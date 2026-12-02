@@ -20,15 +20,23 @@ A clean, private dashboard that works with Canvas. It's a Chrome extension that 
 
 *Screenshots show demo mode: a made-up student, no real data. They're regenerated for every release by `tools/make_screenshots.py` (the zip won't build if they're out of date), so they always match the current version.*
 
+## AI that never leaves your computer
+
+Neko uses Chrome's built-in, on-device model (Gemini Nano, through Chrome's Prompt API) when the computer supports it. Nothing is sent to a server, so grades and syllabi stay private.
+
+- **Syllabus import:** pattern matching finds dates first, then the on-device model reads the syllabus and adds exams, deadlines and days off the patterns missed. It answers in a fixed JSON schema and is told to list only what the text says, never to guess. Each date it finds is marked "Found by Chrome's on-device AI" and goes to a review screen; nothing is saved until you approve it.
+- **Ask Neko:** schedule questions are answered first by built-in rules, exactly, from your own data. Only questions the rules don't understand go to the on-device model, which gets your schedule as context.
+- **Without it:** on computers that can't run the model, both features still work with the rules alone.
+
 ## What it does
 
 - **Due soon:** overdue work, today and the week ahead across every class, with checklists, notes, pins and snooze.
 - **Grades and GPA:** the course grade math Canvas uses (weights, dropped scores, extra credit), plus syllabus rules Canvas can't express. Letter or 4.0-decimal grading, what you need on what's left, what-if scores, trends and history.
 - **Calendar:** day, week (hour blocks like Apple Calendar), month, term timeline and list views, with class meetings and exams.
-- **Syllabus import:** reads PDF and Word syllabi on your computer with no libraries, finds exams, deadlines, class times and days off, and lets you review each one before it's saved.
+- **Syllabus import:** reads PDF and Word syllabi on your computer with no libraries, finds exams, deadlines, class times and days off (with help from the on-device AI when available), and lets you review each one before it's saved.
 - **Course content:** announcements, modules, pages, files, discussions and your Canvas groups, without leaving the dashboard.
 - **Inbox:** read, star, archive and send Canvas messages to your instructors, TAs and classmates.
-- **Neko and friends:** a cat mascot (or a frog, shark, polar bear or shiba, with matching color themes) who answers schedule questions from your own data, optionally using Chrome's on-device AI.
+- **Neko and friends:** a cat mascot (or a frog, shark, polar bear or shiba, with matching color themes) who answers schedule questions from your own data (see "AI that never leaves your computer" above).
 - **Your own events:** add pre-class readings, study sessions or anything Canvas doesn't list, including weekly repeats.
 - **Works at any school:** you pick your school's Canvas during setup. Quarters or semesters, letter or decimal grades.
 - **Demo mode:** try everything with a made-up student, no Canvas account needed.
